@@ -59,6 +59,10 @@ bottom=2.25cm,%
 headheight=11pt,%
 headsep=24pt,%
 letterpaper]{geometry}%
+% The banner image (header.png) is 38.5pt high: enlarge the header box as fancyhdr
+% asks, and raise it by the same amount so that the text block does not move.
+\setlength{\headheight}{38.5pt}%
+\addtolength{\topmargin}{-27.5pt}%
 				
 %----------------------------------------------------------------------
 %	FIGURES AND TABLES CAPTIONS

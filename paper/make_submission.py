@@ -112,13 +112,49 @@ def soumission():
         print(f"  {nom}  ({(OUT / nom).stat().st_size / 1024:.0f} Ko)")
 
 
+def bibtex_pour_overleaf(dest: Path):
+    """Remplace biblatex + biber par apacite + BibTeX dans la copie Overleaf.
+
+    L'offre gratuite d'Overleaf limite chaque compilation à 10 s ; biber et la passe
+    supplémentaire de biblatex les dépassent. apacite (style APA, celui de la classe
+    JLA d'origine) passe par BibTeX, bien plus rapide. Seule la copie de relecture
+    change : la version soumise garde biblatex-apa (APA 7).
+    """
+    main = dest / "main.tex"
+    tex = main.read_text(encoding="utf-8")
+    avant = (r"\usepackage[style=apa,backend=biber]{biblatex}" + "\n" + r"\addbibresource{references.bib}" + "\n"
+             + r"\let\cite\parencite  % citations in generated table captions follow APA style" + "\n")
+    apres = (r"\usepackage{apacite}  % Overleaf copy: BibTeX instead of biber (10 s compile limit of the free plan)" + "\n"
+             + r"\let\parencite\cite" + "\n" + r"\let\textcite\citeA" + "\n")
+    for a, b in [(avant, apres),
+                 (r"\printbibliography", r"\bibliographystyle{apacite}" + "\n" + r"\bibliography{references}")]:
+        if a not in tex:
+            sys.exit(f"ÉCHEC : motif introuvable dans main.tex pour la copie Overleaf : {a[:50]}")
+        tex = tex.replace(a, b)
+    tex = re.sub(r"\\parencite\[([^\]]*)\]\[\]\{", r"\\cite<\1>{", tex)  # biblatex [pré][] -> apacite <pré>
+    tex = ("% Overleaf copy for the co-authors' review. The bibliography uses apacite + BibTeX\n"
+           "% so that the free plan can compile it; the submitted version uses biblatex-apa.\n"
+           "% Numbers (\\resXxx) and tables (generated/) come from the analysis code: please\n"
+           "% comment rather than edit them. Compiled PDFs: compiled_article.pdf, compiled_supplement.pdf.\n"
+           + tex)
+    main.write_text(tex, encoding="utf-8")
+    for p in (dest / "generated").glob("*.tex"):  # une citation dans une légende doit être protégée sous apacite
+        t = p.read_text(encoding="utf-8")
+        if r"\cite{" in t:
+            p.write_text(t.replace(r"\cite{", r"\protect\cite{"), encoding="utf-8")
+
+
 def overleaf():
     OUT.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp)
         fichiers = rassembler(src, anonyme=False)
+        bibtex_pour_overleaf(src)
         compiler(src)
-        zipper(fichiers, src, OUT / "overleaf_project.zip")
+        for pdf, nom in [("main.pdf", "compiled_article.pdf"), ("supplementary.pdf", "compiled_supplement.pdf")]:
+            shutil.copy(src / pdf, src / nom)  # lisibles même si Overleaf ne compile pas
+            fichiers.append(src / nom)
+        zipper(sorted(fichiers), src, OUT / "overleaf_project.zip")
     cible = OUT / "overleaf_project.zip"
     print(f"Projet Overleaf prêt : {cible}  ({cible.stat().st_size / 1024:.0f} Ko, {len(fichiers)} fichiers)")
 
