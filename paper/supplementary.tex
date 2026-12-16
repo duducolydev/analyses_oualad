@@ -99,4 +99,9 @@ Table~\ref{tab:normalisation} compares percentile ranks with a winsorized z-scor
 
 \input{generated/tab_normalisation}
 
+\section{Size of the labelled sample}
+Table~\ref{tab:s-labels} varies the number $k$ of labelled students given to the two recalibrations. With more labels, the share flagged comes closer to the observed risk and changes less from one sample to the next. With 200 labelled students, Platt recalibration is \resGapRiskRecalTwoHundred{} away from the observed risk, closer than the relative model (\resGapRiskRel), which uses none. Precision, however, hardly moves with $k$ and stays below that of the relative model: recalibration shifts the threshold but leaves the ranking as it is.
+
+\input{generated/tab_s_labels}
+
 \end{document}

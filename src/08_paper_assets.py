@@ -13,6 +13,7 @@ T7 — Chiffres et tableaux de l'article, générés depuis results/ et les donn
   tab_correlations.tex  corrélations de Spearman retenues (q BH < 0,10)
   tab_fairness.tex      écarts d'équité avec IC 95 %
   tab_target.tex        robustesse à la définition de la cible
+  tab_s_labels.tex      recalibrations selon le nombre d'étudiants étiquetés
 
 Usage : python src/08_paper_assets.py
 """
@@ -917,7 +918,7 @@ def tableau_s_remedies():
     moy_p = "Mean & " + " & ".join(f2(prec[r].mean()) for r, _ in regles) + r" \\"
     ecrire("tab_s_remedies.tex", r"""\begin{table}[!ht]
 \centering
-\caption{Remedies per module (25\% cut-off, random sample of $k=100$ labelled students of the target module for Platt and the intercept-only update, mean of 50 draws, standard deviation across draws in parentheses; all rules are evaluated on the remaining students). Top: flag-rate drift $\Delta^{\mathrm{ref}}$ against the absolute-feature model with the module seen. Bottom: precision. Rules as in Table~V of the article.}
+\caption{Remedies per module (25\% cut-off, random sample of $k=100$ labelled students of the target module for Platt and the intercept-only update, mean of 50 draws, standard deviation across draws in parentheses; all rules are evaluated on the remaining students). Top: flag-rate drift $\Delta^{\mathrm{ref}}$ against the absolute-feature model with the module seen. Bottom: precision. Rules as in Table~4 of the article.}
 \label{tab:s-remedies}
 \footnotesize
 \begin{tabular}{@{}lcccccc@{}}
@@ -933,6 +934,41 @@ Module & """ + tete + r""" \\
 """ + bloc(prec, False, False) + r"""
 \midrule
 """ + moy_p + r"""
+\bottomrule
+\end{tabular}
+\end{table}
+""")
+
+
+def tableau_s_etiquettes():
+    """Tableau S10 : effet du nombre k d'étudiants étiquetés sur les deux
+    recalibrations (échantillon aléatoire, 50 tirages), à côté du modèle relatif
+    évalué sur les mêmes étudiants. Moyennes sur les modules."""
+    rk = pd.read_csv(RES / "remedes_k_c25.csv", header=[0, 1], index_col=[0, 1, 2])
+    moy = rk.xs("mean", axis=1, level=1).groupby(level=["k", "regle"]).mean()
+    sd = rk[("signalement", "std")].groupby(level=["k", "regle"]).mean()
+    corps = []
+    for k in sorted(moy.index.get_level_values("k").unique()):
+        cellules = [str(k)]
+        for regle in ["platt", "intercept"]:
+            cellules += [f3(moy.loc[(k, regle), "ecart_risque"]), f3(sd.loc[(k, regle)]),
+                         f3(moy.loc[(k, regle), "precision"])]
+        cellules += [f3(moy.loc[(k, "relatives"), "ecart_risque"]), f3(moy.loc[(k, "relatives"), "precision"])]
+        corps.append(" & ".join(cellules) + r" \\")
+    m("resGapRiskRecalTwoHundred", f3(moy.loc[(200, "platt"), "ecart_risque"]))
+    m("resIcptGapRiskTwoHundred", f3(moy.loc[(200, "intercept"), "ecart_risque"]))
+    ecrire("tab_s_labels.tex", r"""\begin{table}[!ht]
+\centering
+\caption{Size of the labelled sample (25\% cut-off, protocol (B), random sample of $k$ labelled students of the target module, means over modules and over 50 draws; every rule is evaluated on the remaining students). Gap: $|$flagged $-$ risk$|$. SD: standard deviation of the share flagged across draws. The relative model uses no labels.}
+\label{tab:s-labels}
+\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Platt recalibration} & \multicolumn{3}{c}{Intercept-only update} & \multicolumn{2}{c}{Relative features} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+$k$ & Gap & SD & Precision & Gap & SD & Precision & Gap & Precision \\
+\midrule
+""" + "\n".join(corps) + r"""
 \bottomrule
 \end{tabular}
 \end{table}
@@ -958,6 +994,7 @@ def main():
     revision()
     relectures()
     tableau_s_remedies()
+    tableau_s_etiquettes()
     lignes = ["% Généré par src/08_paper_assets.py — ne pas modifier à la main."]
     lignes += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(MACROS.items())]
     ecrire("macros.tex", "\n".join(lignes) + "\n")

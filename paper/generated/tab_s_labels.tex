@@ -1,0 +1,18 @@
+\begin{table}[!ht]
+\centering
+\caption{Size of the labelled sample (25\% cut-off, protocol (B), random sample of $k$ labelled students of the target module, means over modules and over 50 draws; every rule is evaluated on the remaining students). Gap: $|$flagged $-$ risk$|$. SD: standard deviation of the share flagged across draws. The relative model uses no labels.}
+\label{tab:s-labels}
+\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Platt recalibration} & \multicolumn{3}{c}{Intercept-only update} & \multicolumn{2}{c}{Relative features} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+$k$ & Gap & SD & Precision & Gap & SD & Precision & Gap & Precision \\
+\midrule
+25 & 0.078 & 0.075 & 0.619 & 0.081 & 0.076 & 0.624 & 0.057 & 0.680 \\
+50 & 0.069 & 0.055 & 0.624 & 0.072 & 0.056 & 0.626 & 0.057 & 0.680 \\
+100 & 0.057 & 0.039 & 0.624 & 0.058 & 0.040 & 0.627 & 0.057 & 0.681 \\
+200 & 0.049 & 0.027 & 0.625 & 0.050 & 0.028 & 0.629 & 0.057 & 0.680 \\
+\bottomrule
+\end{tabular}
+\end{table}

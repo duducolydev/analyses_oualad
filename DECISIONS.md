@@ -298,3 +298,26 @@ attendre les données UN-CHK). Résultats (cutoff 25 %, LOMO strict) :
   un effet entre présentations ; CCC a déjà la plus faible dérive absolue.
   BBB : coût de classement réel dans les présentations (0,033), ramené de 0,043
   à 0,011 par les rangs (effet d'échelle sur l'ordre lui-même).
+
+## D18 — Relectures externes du 10/11/2026 : corrections et sensibilité à k
+
+Deux relectures générales reçues le 10/11/2026 ; aucune objection de fond nouvelle.
+Corrections retenues :
+- Résumé : « 95 % … at every threshold from 0.3 to 0.7 » était faux (95 % ne vaut
+  qu'au seuil 0,5 ; en (B), GGG signale 99 / 98 / 95 / 88 / 74 % aux seuils
+  0,3 à 0,7, dérive +0,16 à +0,60). Remplacé par « no threshold from 0.3 to 0.7
+  removes the excess ».
+- Référence Pedregosa : `{'E}douard` → `{\'E}douard`.
+- Section 3.4 : version de scikit-learn (1.9.1) et « None of these models was
+  tuned; the forests otherwise use the library defaults ».
+- Sensibilité au nombre k d'étudiants étiquetés (déjà calculée par
+  14_remedies.py, k = 25, 50, 100, 200) : nouveau Tableau S10 (tab_s_labels.tex).
+  Platt : |signalés − risque| 0,078 → 0,049, écart-type de la part signalée
+  0,075 → 0,027, précision 0,619 → 0,625. À k = 200, la recalibration est plus
+  proche du risque observé que le modèle relatif (0,049 contre 0,057) mais sa
+  précision reste très en dessous (0,625 contre 0,680) : la phrase de la
+  section 4.7 précise désormais « on 100 students ».
+- Légende du Tableau S1 : « Table V » (numérotation IEEE) → « Table 4 ».
+Ajouts compensés par des coupes de quelques mots (limite JLA de 9 000 mots).
+Non retenu : validation externe (article suivant), tests bayésiens au niveau
+module, « pages corrompues » (défaut de lecture du relecteur, PDF vérifié).
