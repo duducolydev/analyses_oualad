@@ -321,3 +321,63 @@ Corrections retenues :
 Ajouts compensés par des coupes de quelques mots (limite JLA de 9 000 mots).
 Non retenu : validation externe (article suivant), tests bayésiens au niveau
 module, « pages corrompues » (défaut de lecture du relecteur, PDF vérifié).
+
+## D19 — Soumission à JEDM : choix de revue et variante LaTeX (16/12/2026)
+
+La contribution de l'article est de nature méthodologique — protocole d'évaluation,
+diagnostic de ce qui transfère, remède sans étiquettes — et sa place est dans
+l'*educational data mining*. Revues comparées : JEDM, IEEE TLT, Computers &
+Education, BJET, IJAIED.
+- IEEE TLT exige une contribution technique ou de conception et prévient qu'un
+  article « principalement d'évaluation » peut être rejeté administrativement.
+- Computers & Education écarte explicitement les évaluations portant sur des cours
+  particuliers d'un établissement isolé — ce qu'est OULAD.
+- BJET limite à 6 000 mots références comprises, contre ~8 000 hors références ici.
+- IJAIED change d'éditeur (Springer → Elsevier) au 01/01/2026.
+JEDM accepte la contribution telle quelle, ne facture rien, n'impose aucune limite
+de longueur et place le matériel supplémentaire en annexe. Indexation vérifiée :
+Scopus (revendiquée, identifiant de source 21101042013), ERIC (146 notices),
+OpenAIRE, EBSCOhost, niveau 1 en Norvège et en Finlande, 20 points en Pologne ;
+absente du DOAJ et vraisemblablement de Web of Science, donc sans facteur d'impact
+JCR. L'école doctorale n'impose aucune liste : le critère ne bloque pas.
+
+Variante JEDM : paper/jedm/, classe officielle jedm.cls + acmtrans.bst. Le corps et
+les annexes ne sont pas dupliqués à la main, `python paper/make_jedm.py` les
+régénère depuis main.tex et supplementary.tex (citations biblatex → commandes ACM,
+textes alternatifs des figures, tableaux ramenés à une colonne). Quatre pièges,
+consignés dans le préambule : l'option [table] de xcolor casse les colonnes p{}, les
+commandes de citation ne sont pas robustes dans une légende, la classe ne charge pas
+`array`, et adjustbox dépend de collectbox dont l'installation à la volée bloque la
+compilation. Le supplément devient les annexes, après les références. Les *Notes for
+Practice*, rubrique propre au format précédent, disparaissent : leurs cinq points
+figuraient déjà dans le résumé, la discussion et les implications pour l'évaluation.
+
+Bibliographie : acmtrans.bst réclame `publisher` et `address` pour les actes de
+congrès. Treize champs ajoutés sur dix entrées (Springer Cham, ACM New York, Curran
+Associates Red Hook, Schloss Dagstuhl, MIT Press Cambridge, PMLR, OpenReview.net).
+`address` est pris au sens de BibTeX — adresse de l'éditeur, non lieu du congrès —
+et reste vide pour PMLR et OpenReview.net, qui n'en ont pas : deux avertissements
+subsistent, préférés à une donnée inventée. Les trois variantes ont été recompilées
+après coup (JEDM 24 p., IEEE 12 p., JLA 14 p.) : aucune erreur, aucun débordement,
+aucune référence non résolue.
+
+Renvois au supplément : il devient l'annexe du même document, donc les cinq mentions
+du « supplementary material » sont réécrites par make_jedm.py en renvois cleveref
+vers les annexes étiquetées (« Appendix G repeats the analyses with Withdrawn
+alone », « Appendices F to H », « Table 14 » au lieu de « Table S8 », et la légende
+du Tableau 4 vers l'annexe A).
+
+Usage d'IA générative, déclaré aux deux endroits que JEDM distingue. Rédaction :
+la section obligatoire avant les références nomme le résumé (condensation à la
+longueur demandée). Recherche : l'aide apportée à l'écriture du code d'analyse ne
+relève pas de cette déclaration mais de la section Data and Methods, où une phrase
+a été ajoutée, adossée aux tests d'invariance et de recouvrement déjà décrits.
+Ajoutée dans main.tex (donc dans la variante JEDM) et dans ieee/main.tex, qui est un
+fichier parallèle maintenu à part et ne reçoit rien de main.tex.
+
+.gitattributes : git prenait paper/jedm/main.pdf pour du texte, faute d'octet nul
+dans son premier bloc ; avec core.autocrlf=true la conversion des fins de ligne
+aurait corrompu le fichier.
+
+Ce qui reste à faire avant la soumission est noté dans paper/jedm/NOTES_SOUMISSION.md,
+qui n'est pas versionné.

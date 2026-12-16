@@ -1,0 +1,15 @@
+# Git détecte le binaire par la présence d'octets nuls dans le premier bloc.
+# paper/jedm/main.pdf n'en contient pas et était pris pour du texte : avec
+# core.autocrlf=true, la conversion CRLF aurait corrompu le fichier.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.parquet binary
+
+# Les sources LaTeX et Python restent du texte, fins de ligne normalisées.
+*.tex text
+*.bib text
+*.bst text
+*.cls text
+*.py text
+*.md text
