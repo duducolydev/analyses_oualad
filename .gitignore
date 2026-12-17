@@ -42,6 +42,7 @@ paper/jedm/*.bbl
 paper/jedm/*.blg
 paper/jedm/*.fdb_latexmk
 paper/jedm/*.fls
+paper/jedm/*.synctex.gz
 paper/jedm/body.tex
 paper/jedm/appendix.tex
 paper/jedm/generated/
