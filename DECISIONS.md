@@ -379,5 +379,16 @@ fichier parallèle maintenu à part et ne reçoit rien de main.tex.
 dans son premier bloc ; avec core.autocrlf=true la conversion des fins de ligne
 aurait corrompu le fichier.
 
+Garde-fou : `make_submission.py --jedm` régénère, recompile à neuf et vérifie le PDF
+avant de le livrer dans paper/submission/. Deux contrôles, testés en conditions
+réelles : l'interrupteur d'anonymat doit être une unique ligne active
+\anonymoustrue hors commentaire (la chaîne figure aussi dans un commentaire du
+préambule, la chercher n'importe où ne suffisait pas), et le texte comme les
+métadonnées du PDF produit sont passés au crible des identifiants — sur la version
+nominative, neuf sont détectés et la livraison est refusée. JEDM ne réclamant que
+le PDF, il n'y a pas d'archive de sources à préparer, contrairement à JLA.
+Nécessite pymupdf, donc l'interpréteur du projet (.venv), ce que le message
+d'erreur rappelle.
+
 Ce qui reste à faire avant la soumission est noté dans paper/jedm/NOTES_SOUMISSION.md,
 qui n'est pas versionné.
